@@ -1,0 +1,36 @@
+<html><body style="margin:0;background:#fff"><svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" font-family="Times New Roman, serif">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="1500" height="900" fill="#fff"/>
+<text x="750" y="38" font-size="28" text-anchor="middle" font-weight="bold">Low-Voltage Test Feeder (single phase, radial)</text>
+<g stroke="#222" stroke-width="3">
+<rect x="30" y="70" width="190" height="110" rx="8" fill="#e6e6e6"/>
+<rect x="290" y="70" width="250" height="110" rx="8" fill="#fbe9e7"/>
+<rect x="620" y="70" width="220" height="110" rx="8" fill="#eef3fa"/>
+<rect x="920" y="70" width="220" height="110" rx="8" fill="#eef3fa"/>
+<rect x="1220" y="70" width="220" height="110" rx="8" fill="#eef3fa"/></g>
+<g font-size="27" text-anchor="middle" fill="#111">
+<text x="125" y="132">Supply</text>
+<text x="415" y="118" font-weight="bold">Isolation Switch</text><text x="415" y="152" font-size="22">(relay / contactor)</text>
+<text x="730" y="132" font-weight="bold">Node A</text><text x="1030" y="132" font-weight="bold">Node B</text><text x="1330" y="132" font-weight="bold">Node C</text></g>
+<g stroke="#222" stroke-width="4" marker-end="url(#a)"><line x1="220" y1="125" x2="286" y2="125"/><line x1="540" y1="125" x2="616" y2="125"/><line x1="840" y1="125" x2="916" y2="125"/><line x1="1140" y1="125" x2="1216" y2="125"/></g>
+<g stroke="#1a56a8" stroke-width="4" fill="none" marker-end="url(#a)"><path d="M730,180 L730,250 L730,300"/><path d="M1030,180 L1030,235 L880,235 L880,300"/><path d="M1330,180 L1330,235 L1030,235 L1030,300"/></g>
+<text x="1060" y="224" font-size="21" fill="#1a56a8" font-style="italic" text-anchor="start"></text>
+<g stroke="#1a56a8" stroke-width="3" fill="none" stroke-dasharray="9,7"><path d="M415,180 L415,330 L560,330"/></g>
+<g stroke="#222" stroke-width="3"><rect x="300" y="305" width="1010" height="150" rx="10" fill="#fdf2dd"/></g>
+<g font-size="27" text-anchor="middle"><text x="805" y="352" font-weight="bold">ESP32 CONTROLLER</text>
+<text x="805" y="390" font-size="23">RMS voltage per node  |  local protection decision (works without internet)</text>
+<text x="805" y="425" font-size="23">drives the isolation switch  |  reads switch feedback</text></g>
+<text x="40" y="262" font-size="21" fill="#1a56a8" font-style="italic">voltage-sensing</text><text x="40" y="288" font-size="21" fill="#1a56a8" font-style="italic">readings</text>
+<text x="40" y="355" font-size="21" fill="#555" font-style="italic">command / feedback</text><text x="40" y="381" font-size="21" fill="#555" font-style="italic">(dashed)</text>
+<line x1="805" y1="455" x2="805" y2="520" stroke="#222" stroke-width="4" marker-end="url(#a)"/>
+<text x="830" y="495" font-size="22" font-style="italic">Wi-Fi, HTTPS, JSON report every 5 s (device key)</text>
+<g stroke="#222" stroke-width="3"><rect x="400" y="525" width="810" height="150" rx="10" fill="#e5f3e5"/></g>
+<g font-size="27" text-anchor="middle"><text x="805" y="568" font-weight="bold">CLOUD BACKEND (Cloudflare Worker + D1 database)</text>
+<text x="805" y="610" font-size="23">check report  &#8594;  judge nodes  &#8594;  estimate section</text>
+<text x="805" y="645" font-size="23">&#8594;  feeder status  &#8594;  event log</text></g>
+<line x1="805" y1="675" x2="805" y2="740" stroke="#222" stroke-width="4" marker-end="url(#a)"/>
+<g stroke="#222" stroke-width="3"><rect x="400" y="745" width="810" height="110" rx="10" fill="#eef3fa"/></g>
+<g font-size="27" text-anchor="middle"><text x="805" y="790" font-weight="bold">WEB DASHBOARD (Vercel)</text>
+<text x="805" y="827" font-size="23">status, line diagram, voltage dials, isolation status, event history</text></g>
+<text x="40" y="800" font-size="20" fill="#444" font-style="italic">DEMO mode: the same logic runs</text><text x="40" y="826" font-size="20" fill="#444" font-style="italic">in the browser on a simulated line.</text>
+</svg></body></html>

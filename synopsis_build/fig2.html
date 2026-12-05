@@ -1,0 +1,15 @@
+<html><body style="margin:0;background:#fff"><svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640" font-family="Times New Roman, serif">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<rect width="1500" height="640" fill="#fff"/>
+<g stroke="#222" stroke-width="3">
+<rect x="40" y="40" width="400" height="210" rx="10" fill="#eef3fa"/><rect x="550" y="40" width="400" height="210" rx="10" fill="#eef3fa"/><rect x="1060" y="40" width="400" height="210" rx="10" fill="#fdf2dd"/>
+<rect x="1060" y="390" width="400" height="210" rx="10" fill="#fdf2dd"/><rect x="550" y="390" width="400" height="210" rx="10" fill="#fbe9e7"/><rect x="40" y="390" width="400" height="210" rx="10" fill="#e5f3e5"/></g>
+<g font-size="29" font-weight="bold" text-anchor="middle"><text x="240" y="85">1. MEASURE</text><text x="750" y="85">2. REPORT</text><text x="1260" y="85">3. CHECK &amp; JUDGE NODES</text><text x="1260" y="435">4. ESTIMATE SECTION</text><text x="750" y="435">5. FEEDER STATUS</text><text x="240" y="435">6. LOG &amp; DISPLAY</text></g>
+<g font-size="24" text-anchor="middle" fill="#111">
+<text x="240" y="130">ESP32 measures RMS voltage</text><text x="240" y="162">at Nodes A, B, C and takes</text><text x="240" y="194">the local isolation decision</text>
+<text x="750" y="130">JSON report every 5 s over</text><text x="750" y="162">Wi-Fi / HTTPS with device key:</text><text x="750" y="194">voltages, validity, switch state</text>
+<text x="1260" y="125">Reject bad / duplicate reports;</text><text x="1260" y="157">each node: valid? normal, low or</text><text x="1260" y="189">absent? (hysteresis, timers);</text><text x="1260" y="221">fresh, stale or offline</text>
+<text x="1260" y="480">Compare neighbouring nodes:</text><text x="1260" y="512">supply before a section, none</text><text x="1260" y="544">after it: interruption between</text><text x="1260" y="576">them, else &#8220;location uncertain&#8221;</text>
+<text x="750" y="480">One of five statuses; command</text><text x="750" y="512">and switch feedback are shown</text><text x="750" y="544">separately (ISOLATED only if</text><text x="750" y="576">feedback confirms open)</text>
+<text x="240" y="480">One event per problem saved</text><text x="240" y="512">in the database (CSV export);</text><text x="240" y="544">dashboard shows status, diagram,</text><text x="240" y="576">dials and recent events</text></g>
+<g stroke="#222" stroke-width="4" marker-end="url(#a)" fill="none"><line x1="440" y1="145" x2="546" y2="145"/><line x1="950" y1="145" x2="1056" y2="145"/><line x1="1260" y1="250" x2="1260" y2="386"/><line x1="1056" y1="495" x2="954" y2="495"/><line x1="546" y1="495" x2="444" y2="495"/></g></svg></body></html>
