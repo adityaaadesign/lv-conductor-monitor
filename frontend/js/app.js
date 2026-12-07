@@ -20,7 +20,7 @@ import { getJson, postJson, csvUrl, useLocalBackend, LOCAL_CSV_HREF } from './ap
 import { createStore, connectLive } from './store.js';
 import { esc, fmtTime, fmtDateTime, fmtDuration, fmtV } from './format.js';
 import { feederDiagram, diagramLegend } from './diagram.js';
-import { gaugeSettings, gaugeSvg, gaugeLegend } from './gauge.js';
+import { gaugeSettings, meterHtml, gaugeLegend, addReading, TREND_WINDOW_MS } from './gauge.js';
 import { loadDemoEngine } from './demo-engine.js';
 import { mountGradientASCII } from './gradient-ascii.js';
 
@@ -37,9 +37,9 @@ try {
     glyphOpacity: 0.8,
     gradientOpacity: 0.85,
     glow: 0.15,
-    flicker: 0.15,
-    flow: 0.5,
-    speed: 0.6,
+    flicker: 0.3,
+    flow: 1.3,
+    speed: 1.8,
     grain: 0.05,
     clickEffect: 'wave',
   });
@@ -53,6 +53,7 @@ const eventDetails = new Map(); // event_id -> loaded detail (timeline + snapsho
 const openPanels = new Set();   // data-key of event panels that are open
 let actionError = '';
 let starting = false;           // a scenario request is on its way
+const trends = new Map();     // node_id -> readings received since this page opened
 let pickTouched = false;        // the user chose a scenario in the menu but has not run it yet
 let vertical = false;           // diagram orientation (vertical on narrow screens)
 
@@ -164,6 +165,17 @@ function renderFeeder(s) {
     </ul>`);
 
   const dial = gaugeSettings(store.config);
+  // Each node card charts only readings this page has actually received (one point per report).
+  s.nodes.forEach((n, i) => {
+    const t = Date.parse(n.last_message_at);
+    if (!Number.isFinite(t)) return;
+    const key = n.node_id ?? i;
+    if (!trends.has(key)) trends.set(key, []);
+    trends.set(key, addReading(trends.get(key), t,
+      n.display_state === 'NO_DATA' ? null : n.last_valid_voltage_rms, TREND_WINDOW_MS));
+  });
+  const trendEnd = Math.max(0, ...[...trends.values()].map((h) => (h.length ? h[h.length - 1].t : 0)));
+  const trendOf = (n, i) => trends.get(n.node_id ?? i) || [];
   s.nodes.forEach((n, i) => {
     // Without a valid reading the card shows the connection state (Stale Data / Offline /
     // No Data / Waiting) instead of an electrical status: never 0 V, and the dial has no needle.
@@ -182,7 +194,7 @@ function renderFeeder(s) {
     else if (n.display_state === 'NO_DATA') hint = 'Not counted as 0 V';
     const flag = n.isolation_effect === 'UNCONFIRMED' ? ' flag' : '';
     put(`p-node-pill-${i}`, pill(d.label, d.tone));
-    put(`p-node-${i}`, `<div class="volts">${gaugeSvg({ settings: dial, value, label: n.label, statusLabel: conn.label })}</div>
+    put(`p-node-${i}`, `<div class="volts">${meterHtml({ settings: dial, history: trendOf(n, i), end: trendEnd, value, label: n.label, statusLabel: conn.label })}</div>
       <div class="hint${flag}">${esc(hint || `${conn.label}, ${lastValid}`)}</div>`);
   });
   put('p-gauge-legend', gaugeLegend(dial));
@@ -431,8 +443,8 @@ function renderNotices(s) {
   live.hidden = isDemo();
   if (!isDemo()) {
     setText('live-strip-text', fromTestSender(s)
-      ? 'Live: test sender, not real hardware'
-      : 'Live: hardware not yet tested');
+      ? 'Live · test sender, not real hardware'
+      : 'Live · hardware not yet tested');
   }
   const storage = document.getElementById('storage-strip');
   storage.hidden = s.storage?.ok !== false;
@@ -580,8 +592,8 @@ async function boot() {
   const demoChip = document.getElementById('demo-strip');
   demoChip.hidden = !isDemo();
   demoChip.title = demoEngine
-    ? 'All readings and switch signals are made up. It runs only in this tab and clears when you reload.'
-    : 'All readings and switch signals are made up by the demo server.';
+    ? 'All readings and switch signals are made up, and no real switch is used. It runs only in this tab and clears when you reload.'
+    : 'All readings and switch signals are made up by the demo server, and no real switch is used.';
   const csvTop = document.getElementById('csv-top');
   csvTop.href = csvUrl();
   csvTop.hidden = false;

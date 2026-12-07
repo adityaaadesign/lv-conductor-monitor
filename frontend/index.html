@@ -6,8 +6,8 @@
   <title>Line Break Monitor</title>
   <meta name="description" content="Monitoring dashboard for a low-voltage overhead conductor breakage detection prototype.">
   <meta name="theme-color" content="#eceef1">
-  <link rel="preload" href="/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/app.css">
   <script src="/config.js"></script>
@@ -15,14 +15,12 @@
 </head>
 <body>
   <div id="bg-ascii" class="bg-ascii" aria-hidden="true"></div>
+  <!-- Safety notice: a small badge fixed in the bottom-left corner, always on screen -->
+  <div id="demo-strip" class="mode-badge demo" role="note" hidden><span class="dot" aria-hidden="true"></span>Demo · simulated data</div>
+  <div id="live-strip" class="mode-badge live" role="note" hidden><span class="dot" aria-hidden="true"></span><span id="live-strip-text">Live · hardware not yet tested</span></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap top-row">
-    <div class="brand-row">
-      <h1 class="brand">Line Break Monitor</h1>
-      <!-- Safety notice: always visible in the header, never inside a dropdown -->
-      <span id="demo-strip" class="mode-chip demo" hidden><span class="dot" aria-hidden="true"></span>Demo: simulated data, no real switch</span>
-      <span id="live-strip" class="mode-chip live" hidden><span class="dot" aria-hidden="true"></span><span id="live-strip-text">Live: hardware not yet tested</span></span>
-    </div>
+    <h1 class="brand">Line Break Monitor</h1>
     <div id="mode-switch" class="mode-switch" role="radiogroup" aria-label="Choose demo or live data" hidden></div>
     <div class="top-tools">
       <a id="csv-top" class="round" href="#" download aria-label="Download the event history as CSV" title="Download the event history as CSV" hidden>

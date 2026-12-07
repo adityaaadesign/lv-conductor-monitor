@@ -1,13 +1,14 @@
 /* Design tokens.
    Look: soft frosted light page with warm peach and cool blue glows, white rounded cards,
-   black pill controls and a black lower band. One light theme only.
+   black pill controls and a dark tinted-glass lower band. One light theme only.
+   Type: Bricolage Grotesque (self-hosted, SIL Open Font License, frontend/fonts/).
    Status colours (red / amber / green / grey) still mark abnormal states, and every status
    also carries a text label. */
 
-@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/manrope-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/manrope-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/manrope-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/manrope-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/bricolage-grotesque-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/bricolage-grotesque-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); }
 
 :root {
   --page: #eceef1;
@@ -43,28 +44,30 @@
   --radius: 18px;            /* inner tiles */
   --pill: 999px;             /* nav, tabs, chips, round buttons */
   --shadow: 0 1px 2px rgba(16, 18, 24, .04), 0 8px 24px rgba(16, 18, 24, .05);
-  --font: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   color-scheme: light;
 }
 
-/* The black lower band re-maps the same names, so the diagram and lists can be reused there. */
+/* The dark glass band re-maps the same names, so the diagram and lists can be reused there.
+   The glass lets the light page through, so its secondary text is lighter than on solid black
+   (kept at 4.5:1 or more against the lightest the glass gets). */
 .band {
   --surface: #1b1c1f;
-  --surface-2: #26272b;
-  --border: #303136;
-  --border-strong: #4a4c53;
-  --text: #f4f4f5;
-  --text-2: #d0d1d5;
-  --text-3: #a4a6ad;
+  --surface-2: rgba(255, 255, 255, .1);
+  --border: rgba(255, 255, 255, .14);
+  --border-strong: rgba(255, 255, 255, .3);
+  --text: #ffffff;
+  --text-2: #eceef2;
+  --text-3: #d6d9df;
   --red: #ff7d6e;
   --red-bg: #43201b;
   --amber: #f3b54d;
   --amber-bg: #3a2c12;
   --green: #5fd09a;
   --green-bg: #173226;
-  --grey: #a4a6ad;
-  --grey-bg: #2a2b2f;
+  --grey: #d6d9df;
+  --grey-bg: rgba(255, 255, 255, .1);
   --line-live: #eceef1;
-  --line-off: #50535a;
+  --line-off: #8a8e97;
   color-scheme: dark;
 }
