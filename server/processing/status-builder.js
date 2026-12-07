@@ -42,11 +42,11 @@ export function localizationSentence(topology, loc) {
   };
   switch (loc.status) {
     case L.LOCALIZED_ESTIMATE:
-      return `The fault is most likely ${between(loc.affected_section)}: the point before it still has voltage and the points after it have none. This is an estimate – the exact spot inside that section cannot be found from voltages.`;
+      return `The fault is most likely ${between(loc.affected_section)}: the point before it still has voltage and the points after it have none. This is an estimate: the exact spot inside that section cannot be found from voltages.`;
     case L.AMBIGUOUS:
       return `The faulty section is uncertain. It could be ${loc.candidate_sections.map(between).join(' or ')}, because a monitoring point in between has no reliable reading.`;
     case L.SOURCE_OR_UPSTREAM:
-      return 'No monitoring point has supply. This could be a supply-source outage or a fault before the first node – the system cannot tell which, so it does not name a section.';
+      return 'No monitoring point has supply. This could be a supply-source outage or a fault before the first node. The system cannot tell which, so it does not name a section.';
     case L.INCONSISTENT:
       return `The readings do not make sense together: ${loc.inconsistent_nodes.map((id) => nodeLabel(topology, id)).join(', ')} still has voltage although ${loc.suspect_nodes.map((id) => nodeLabel(topology, id)).join(', ')} (before it on the line) shows none. This usually means a sensor problem, so no faulty section is named.`;
     case L.INSUFFICIENT_DATA:
@@ -92,7 +92,7 @@ function explain(fs, ctx) {
         if (n.validity !== V.VALID) {
           // No "x seconds ago" here: these lines are shown in expandable panels and should
           // not change every second while someone reads them (times are in the technical details).
-          lines.push(`${nodeLabel(topology, id)}: ${(INVALID_REASON_TEXT[n.invalidReason] ?? 'no usable data').toLowerCase()}. Its voltage is unknown. This is a communication or sensor problem – it is NOT treated as 0 V and NOT taken as a broken line.`);
+          lines.push(`${nodeLabel(topology, id)}: ${(INVALID_REASON_TEXT[n.invalidReason] ?? 'no usable data').toLowerCase()}. Its voltage is unknown. This is a communication or sensor problem. It is NOT treated as 0 V and NOT taken as a broken line.`);
         } else if (n.condition === C.RECOVERING) {
           lines.push(`${nodeLabel(topology, id)}: voltage is back; checking that it stays steady.`);
         }
@@ -117,7 +117,7 @@ function explain(fs, ctx) {
     if (inc.reasons.includes('LOCALIZED_FROM_TRIP_REPORT')) {
       lines.push('The controller acted before this software finished its own check, so the section estimate uses the readings taken just before the switch opened.');
     }
-    lines.push('Voltage readings alone cannot prove that the wire is physically broken – an open switch, a blown fuse or a loose joint in that section would look the same.');
+    lines.push('Voltage readings alone cannot prove that the wire is physically broken: an open switch, a blown fuse or a loose joint in that section would look the same.');
   }
 
   if (iso.available && iso.commanded) {
@@ -125,7 +125,7 @@ function explain(fs, ctx) {
     const fb = {
       OPEN: 'The switch feedback signal says OPEN, so the shutdown is confirmed.',
       NOT_FITTED: 'This switch has no feedback signal, so the shutdown cannot be confirmed. The switch may or may not have opened.',
-      TIMEOUT: `The switch did not confirm OPEN within ${fmtS(p.isolation_feedback_timeout_ms)}. The shutdown is NOT confirmed – check the switch and its wiring.`,
+      TIMEOUT: `The switch did not confirm OPEN within ${fmtS(p.isolation_feedback_timeout_ms)}. The shutdown is NOT confirmed. Check the switch and its wiring.`,
       CONTRADICTORY: 'The switch feedback disagrees with the order. The shutdown is NOT confirmed.',
       CLOSED: 'Waiting for the switch to report OPEN.',
       UNKNOWN: 'No feedback signal has been received from the switch yet.',

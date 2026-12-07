@@ -1,4 +1,4 @@
-// Formatting helpers. Unavailable values are shown as "—", never as 0.
+// Formatting helpers. Unavailable values are shown as "n/a", never as 0.
 
 export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -11,20 +11,20 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export function fmtTime(t) {
   const ms = toMs(t);
-  if (ms === null || Number.isNaN(ms)) return '—';
+  if (ms === null || Number.isNaN(ms)) return 'n/a';
   const d = new Date(ms);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 export function fmtDateTime(t) {
   const ms = toMs(t);
-  if (ms === null || Number.isNaN(ms)) return '—';
+  if (ms === null || Number.isNaN(ms)) return 'n/a';
   const d = new Date(ms);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${fmtTime(ms)}`;
 }
 
 export function fmtDuration(ms) {
-  if (ms === null || ms === undefined || Number.isNaN(ms)) return '—';
+  if (ms === null || ms === undefined || Number.isNaN(ms)) return 'n/a';
   const s = Math.max(0, ms) / 1000;
   if (s < 60) return `${s.toFixed(s < 10 ? 1 : 0)} s`;
   const m = Math.floor(s / 60);
@@ -35,12 +35,12 @@ export function fmtDuration(ms) {
 // Age relative to the server's clock (the simulated clock may run faster than real time).
 export function fmtAge(t, serverNow) {
   const ms = toMs(t);
-  if (ms === null || !serverNow) return '—';
+  if (ms === null || !serverNow) return 'n/a';
   return `${fmtDuration(serverNow - ms)} ago`;
 }
 
 export function fmtV(v, digits = 1) {
-  return v === null || v === undefined ? '—' : Number(v).toFixed(digits);
+  return v === null || v === undefined ? 'n/a' : Number(v).toFixed(digits);
 }
 
 export function evLabel(id) {

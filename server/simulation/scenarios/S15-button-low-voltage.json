@@ -22,8 +22,8 @@
   "button": {
     "order": 2,
     "label": "Low Voltage",
-    "does": "After 3 s, Node C's voltage drops to about 9.6 V and stays low.",
-    "wait": "Node C turns amber after about 4 s; the fault is confirmed after about 7 s (the voltage must stay low for 3 s first).",
+    "does": "Node C drops to about 9.6 V.",
+    "wait": "Fault shows after about 7 s.",
     "checks": [
       {
         "text": "Status: FAULT SUSPECTED.",

@@ -129,7 +129,7 @@ test('isolation wording keeps command and feedback separate', () => {
   assert.equal(v('COMMANDED', 'TIMEOUT').feedback.text, 'Not confirmed');
   assert.equal(v('COMMANDED', 'NOT_FITTED').feedback.text, 'Unavailable');
   assert.equal(v('COMMANDED', 'CLOSED').feedback.text, 'Not confirmed');
-  assert.equal(v('NONE', 'CLOSED').feedback.text, '—', 'nothing to confirm without a command');
+  assert.equal(v('NONE', 'CLOSED').feedback.text, 'Not needed', 'nothing to confirm without a command');
   for (const fb of ['CLOSED', 'UNKNOWN', 'TIMEOUT', 'NOT_FITTED', 'CONTRADICTORY']) {
     assert.notEqual(v('COMMANDED', fb).feedback.text, 'Confirmed open', fb);
   }

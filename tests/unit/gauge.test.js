@@ -22,24 +22,28 @@ test('range and bands come from the configuration', () => {
   assert.match(gaugeSvg({ settings: small, value: 12.1, label: 'Node A', statusLabel: 'Online' }), />15\.0 V</);
 });
 
-test('a valid reading shows the needle and the value with its unit', () => {
+test('a valid reading fills the arc and shows the value with its unit', () => {
   const g = gaugeSettings(pageConfig());
   const svg = gaugeSvg({ settings: g, value: 229.14, label: 'Node A', statusLabel: 'Online' });
-  assert.match(svg, /class="g-needle"/);
+  assert.match(svg, /class="g-fill"/);
+  assert.match(svg, /class="gauge z-normal"/);
   assert.match(svg, />229\.1<tspan class="g-unit" dx="4">V<\/tspan>/);
   assert.match(svg, /aria-label="Node A: 229\.1 volts"/);
   // A measured 0 V is a real reading (no supply) and is shown as such.
   const zero = gaugeSvg({ settings: g, value: 0, label: 'Node B', statusLabel: 'Online' });
-  assert.match(zero, /class="g-needle"/);
+  assert.match(zero, /class="g-fill"/);
+  assert.match(zero, /class="gauge z-nosupply"/);
   assert.match(zero, />0\.0<tspan/);
+  // A low reading takes the low-voltage colour.
+  assert.match(gaugeSvg({ settings: g, value: 150, label: 'Node C', statusLabel: 'Online' }), /class="gauge z-low"/);
 });
 
-test('no valid reading: no needle, no number, the status is shown instead (never 0 V)', () => {
+test('no valid reading: empty arc, no number, the status is shown instead (never 0 V)', () => {
   const g = gaugeSettings(pageConfig());
   for (const status of ['Stale Data', 'Offline', 'No Data', 'Waiting']) {
     const svg = gaugeSvg({ settings: g, value: null, label: 'Node C', statusLabel: status });
-    assert.doesNotMatch(svg, /g-needle/);
-    assert.match(svg, /class="g-value none"[^>]*>—</);
+    assert.doesNotMatch(svg, /g-fill/);
+    assert.match(svg, /class="g-value none"[^>]*>No reading</);
     assert.match(svg, new RegExp(`class="g-status"[^>]*>${status}<`));
     assert.doesNotMatch(svg, /class="g-value"[^>]*>0/);
     assert.match(svg, /no-reading/);
@@ -47,12 +51,12 @@ test('no valid reading: no needle, no number, the status is shown instead (never
   }
 });
 
-test('a reading above the dial range keeps the needle at the end but shows the real value', () => {
+test('a reading above the meter range fills the whole arc but shows the real value', () => {
   const g = gaugeSettings(pageConfig({ feeder: { gauge_max_v: 250 } }));
   const svg = gaugeSvg({ settings: g, value: 260, label: 'Node A', statusLabel: 'Online' });
   assert.match(svg, />260\.0<tspan/);
-  const [, x2, y2] = /class="g-needle" x1="100" y1="92" x2="([\d.]+)" y2="([\d.]+)"/.exec(svg);
-  assert.ok(Number(x2) >= 159 && Math.abs(Number(y2) - 92) < 1, 'needle at the right end');
+  const [, x2, y2] = /class="g-fill" d="M [\d.]+ [\d.]+ A 78 78 0 0 1 ([\d.]+) ([\d.]+)"/.exec(svg);
+  assert.ok(Math.abs(Number(x2) - 178) < 0.5 && Math.abs(Number(y2) - 100) < 0.5, 'arc filled to the right end');
 });
 
 test('legend names the bands and says the limits are configuration placeholders', () => {

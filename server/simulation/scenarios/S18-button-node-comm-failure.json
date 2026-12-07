@@ -22,8 +22,8 @@
   "button": {
     "order": 5,
     "label": "Node Communication Failure",
-    "does": "After 3 s, Node C stops sending readings. The simulated line itself stays normal.",
-    "wait": "Node C shows Stale Data after about 6 s and Offline after about 13 s; the 'Node offline' event appears then.",
+    "does": "Node C stops sending readings. The wire itself is fine.",
+    "wait": "Offline after about 13 s.",
     "checks": [
       {
         "text": "Status: DEGRADED / UNKNOWN (not FAULT SUSPECTED).",

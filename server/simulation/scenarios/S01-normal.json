@@ -27,8 +27,8 @@
   "button": {
     "order": 1,
     "label": "Normal Operation",
-    "does": "Resets the simulated line: all three monitoring points get normal voltage.",
-    "wait": "Results appear within about 2 seconds.",
+    "does": "All three nodes get normal voltage.",
+    "wait": "Ready in about 2 s.",
     "checks": [
       {
         "text": "Status: NORMAL.",

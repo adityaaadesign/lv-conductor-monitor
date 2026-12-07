@@ -24,8 +24,8 @@
   "button": {
     "order": 4,
     "label": "Isolation Not Confirmed",
-    "does": "Same simulated broken wire, but the simulated switch sends no feedback signal. The shutdown is commanded but never confirmed.",
-    "wait": "ISOLATION PENDING appears after about 4 s; the 'not confirmed' alert about 3 s later.",
+    "does": "The same wire breaks, but the switch never confirms it opened.",
+    "wait": "Shows after about 7 s.",
     "checks": [
       {
         "text": "Status: ISOLATION PENDING (never ISOLATED).",

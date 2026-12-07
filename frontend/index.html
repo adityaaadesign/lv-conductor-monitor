@@ -5,45 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Line Break Monitor</title>
   <meta name="description" content="Monitoring dashboard for a low-voltage overhead conductor breakage detection prototype.">
-  <meta name="theme-color" content="#f7f7f8">
-  <script src="/js/theme.js"></script>
+  <meta name="theme-color" content="#eceef1">
+  <link rel="preload" href="/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/app.css">
   <script src="/config.js"></script>
   <script type="module" src="/js/app.js"></script>
 </head>
 <body>
+  <div id="bg-ascii" class="bg-ascii" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <div class="wrap top-row">
-      <div class="brand">
-        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6M15 12h6M10.5 8.5l-1 3.5h5l-1 3.5"/></svg>
-        <h1>Line Break Monitor</h1>
-      </div>
-      <div class="top-tools">
-        <span id="connection" class="connection" role="status"><span class="dot"></span>Connecting…</span>
-        <div id="mode-switch" class="mode-switch" role="radiogroup" aria-label="Choose DEMO or LIVE data" hidden></div>
-        <button type="button" id="theme-toggle" class="icon-btn">
-          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
-        </button>
-      </div>
+  <header class="wrap top-row">
+    <div class="brand-row">
+      <h1 class="brand">Line Break Monitor</h1>
+      <!-- Safety notice: always visible in the header, never inside a dropdown -->
+      <span id="demo-strip" class="mode-chip demo" hidden><span class="dot" aria-hidden="true"></span>Demo: simulated data, no real switch</span>
+      <span id="live-strip" class="mode-chip live" hidden><span class="dot" aria-hidden="true"></span><span id="live-strip-text">Live: hardware not yet tested</span></span>
+    </div>
+    <div id="mode-switch" class="mode-switch" role="radiogroup" aria-label="Choose demo or live data" hidden></div>
+    <div class="top-tools">
+      <a id="csv-top" class="round" href="#" download aria-label="Download the event history as CSV" title="Download the event history as CSV" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+      </a>
+      <span id="connection" class="connection" role="status"><span class="dot"></span><span class="conn-text">Connecting…</span></span>
     </div>
   </header>
 
-  <!-- Safety notices: always visible, never inside a dropdown -->
-  <div id="demo-strip" class="strip demo" hidden><div class="wrap"><b>DEMO MODE</b> <span>All readings and switch signals are simulated · no real switch can be operated</span> <span id="demo-where" class="strip-extra"></span></div></div>
-  <div id="live-strip" class="strip live" hidden><div class="wrap"><b>LIVE MODE</b> <span id="live-strip-text">Hardware integration not yet tested</span></div></div>
   <div id="storage-strip" class="strip warn" role="alert" hidden></div>
   <div id="conn-strip" class="strip warn" role="alert" hidden></div>
 
-  <main id="main" class="main wrap" tabindex="-1">
-    <div class="skeleton" aria-label="Loading"><div></div><div></div><div></div></div>
+  <main id="main" class="main" tabindex="-1">
+    <div class="wrap skeleton" role="status" aria-label="Loading the dashboard"><div></div><div></div></div>
   </main>
-
-  <footer class="foot wrap">
-    Academic prototype for an isolated low-voltage test setup – not certified protection equipment.
-    Shutdown decisions are made by the protection controller, not by this page.
-  </footer>
 </body>
 </html>

@@ -2,10 +2,12 @@
 // Drawn horizontally on wide screens and vertically on narrow ones (phones), so the labels
 // stay readable. Built from the configured topology and the live status.
 //
-// Section colours:   green = normal   red dashes + ✕ = possible interruption (estimate)
-//                    amber dashes + ? = uncertain   grey = no supply / switched off
-// Switch:            drawn OPEN only when feedback confirms it; "?" when commanded but
-//                    unconfirmed or when its state is unknown.
+// Sections:   solid dark line = supply present (like a single-line drawing)
+//             red dashes + ✕ = possible interruption (estimate)
+//             amber dashes + ? = uncertain   light grey = no supply / switched off
+// Colour appears only where something is abnormal (see css/tokens.css).
+// Switch:     drawn OPEN only when feedback confirms it; "?" when commanded but
+//             unconfirmed or when its state is unknown.
 
 import { NODE_DISPLAY, switchDrawing } from '/shared/simple.js';
 import { esc, fmtV } from './format.js';
@@ -20,15 +22,15 @@ const SECTION_LOOK = {
   UNKNOWN: { kind: 'unknown', label: 'Unknown' },
 };
 const STROKE = {
-  normal: { color: 'var(--green)', dash: '', width: 4 },
+  normal: { color: 'var(--line-live)', dash: '', width: 4 },
   fault: { color: 'var(--red)', dash: '9 8', width: 4 },
   uncertain: { color: 'var(--amber)', dash: '6 7', width: 4 },
-  off: { color: 'var(--line-nosupply)', dash: '', width: 4 },
-  unknown: { color: 'var(--line-nosupply)', dash: '2 7', width: 4 },
+  off: { color: 'var(--line-off)', dash: '', width: 4 },
+  unknown: { color: 'var(--line-off)', dash: '2 7', width: 4 },
 };
 const SWITCH_LABEL = {
-  OPEN_CONFIRMED: 'Switch open – confirmed',
-  OPEN_ORDERED: 'Open commanded – not confirmed',
+  OPEN_CONFIRMED: 'Switch open, confirmed',
+  OPEN_ORDERED: 'Open commanded, not confirmed',
   CLOSED: 'Switch closed',
   UNKNOWN: 'Switch state unknown',
 };
@@ -41,11 +43,11 @@ function line(x1, y1, x2, y2, look) {
 function marker(x, y, look) {
   if (look.kind === 'fault') {
     return `<circle cx="${x}" cy="${y}" r="14" fill="var(--surface)" stroke="var(--red)" stroke-width="2"/>
-      <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--red)">✕</text>`;
+      <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="600" fill="var(--red)">✕</text>`;
   }
   if (look.kind === 'uncertain') {
     return `<circle cx="${x}" cy="${y}" r="14" fill="var(--surface)" stroke="var(--amber)" stroke-width="2"/>
-      <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--amber)">?</text>`;
+      <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="600" fill="var(--amber)">?</text>`;
   }
   return '';
 }
@@ -63,7 +65,7 @@ function switchSymbol(x, y, state, vertical) {
     blade = `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="3" stroke-linecap="round" ${state === 'UNKNOWN' ? 'stroke-dasharray="4 4"' : ''}/>`;
   }
   const query = state === 'OPEN_ORDERED' || state === 'UNKNOWN'
-    ? `<text x="${vertical ? x - 22 : x}" y="${vertical ? y + 6 : y - 16}" text-anchor="middle" font-size="18" font-weight="800" fill="${state === 'UNKNOWN' ? 'var(--grey)' : 'var(--amber)'}">?</text>`
+    ? `<text x="${vertical ? x - 22 : x}" y="${vertical ? y + 6 : y - 16}" text-anchor="middle" font-size="18" font-weight="600" fill="${state === 'UNKNOWN' ? 'var(--grey)' : 'var(--amber)'}">?</text>`
     : '';
   return `<rect x="${x - 26}" y="${y - 26}" width="52" height="52" rx="8" fill="var(--surface)"/>
     <circle cx="${a[0]}" cy="${a[1]}" r="4" fill="var(--text)"/><circle cx="${b[0]}" cy="${b[1]}" r="4" fill="var(--text)"/>${blade}${query}`;
@@ -72,8 +74,11 @@ function switchSymbol(x, y, state, vertical) {
 function nodeCircle(x, y, node, def) {
   const { tone } = NODE_DISPLAY[node.display_state];
   const noData = node.display_state === 'NO_DATA';
-  return `<circle cx="${x}" cy="${y}" r="27" fill="${noData ? 'var(--surface)' : `var(--${tone}-bg)`}" stroke="var(--${tone})" stroke-width="2.5" ${noData ? 'stroke-dasharray="5 4"' : ''}/>
-    <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="700">${esc(def.node_id.replace(/^N-/, ''))}</text>`;
+  // Normal nodes stay neutral; only abnormal ones are filled with their status colour.
+  const fill = noData ? 'var(--surface)' : tone === 'green' ? 'var(--surface-2)' : `var(--${tone}-bg)`;
+  const stroke = tone === 'green' ? 'var(--line-live)' : `var(--${tone})`;
+  return `<circle cx="${x}" cy="${y}" r="27" fill="${fill}" stroke="${stroke}" stroke-width="2.5" ${noData ? 'stroke-dasharray="5 4"' : ''}/>
+    <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="600">${esc(def.node_id.replace(/^N-/, ''))}</text>`;
 }
 
 const reading = (n) => (n.display_state === 'NO_DATA' ? 'No data' : `${fmtV(n.last_valid_voltage_rms, 1)} V`);
@@ -157,5 +162,5 @@ export function diagramLegend() {
     const s = STROKE[kind];
     return `<span class="lg"><svg width="30" height="10" aria-hidden="true"><line x1="3" y1="5" x2="27" y2="5" stroke="${s.color}" stroke-width="3" stroke-dasharray="${s.dash ? '6 4' : ''}" stroke-linecap="round"/></svg>${text}</span>`;
   };
-  return `${item('normal', 'Normal')}${item('fault', 'Possible interruption')}${item('uncertain', 'Uncertain')}${item('off', 'No supply')}`;
+  return `${item('normal', 'Supply present')}${item('fault', 'Possible interruption')}${item('uncertain', 'Uncertain')}${item('off', 'No supply')}`;
 }

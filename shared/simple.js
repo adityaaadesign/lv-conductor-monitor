@@ -41,7 +41,7 @@ export function displayStatus(status) {
       return 'NORMAL';
     case 'UNDERVOLTAGE':
     case 'INTERRUPTION_SUSPECTED':
-    case 'RECOVERY_CHECK':     // supply coming back – the fault is not cleared yet
+    case 'RECOVERY_CHECK':     // supply coming back, the fault is not cleared yet
       return 'FAULT_SUSPECTED';
     case 'ISOLATION_PENDING':
       return 'ISOLATION_PENDING';
@@ -58,7 +58,7 @@ export function displayStatus(status) {
 // What kind of fault, in a few words (shown under the big status).
 export function faultKind(status) {
   const t = status.status;
-  if (t === 'INITIALIZING') return 'Starting up – waiting for the first readings';
+  if (t === 'INITIALIZING') return 'Starting up, waiting for the first readings';
   if (t === 'UNKNOWN') return 'No readings are arriving';
   if (t === 'DEGRADED') return 'Some readings are missing or unreliable';
   if (t === 'UNDERVOLTAGE') return 'Low voltage';
@@ -79,7 +79,7 @@ export const NODE_DISPLAY = {
   NO_DATA: { label: 'No Data', tone: 'grey' },
 };
 
-// Simple state of one monitoring node. A node without valid data is "NO_DATA" —
+// Simple state of one monitoring node. A node without valid data is "NO_DATA":
 // never "NO_SUPPLY" and never shown as 0 V.
 export function nodeDisplayState(node) {
   if (node.validity !== 'VALID') return 'NO_DATA';
@@ -93,9 +93,9 @@ export function nodeDisplayState(node) {
 
 export function nodeCheckingText(node) {
   switch (node.condition) {
-    case 'UV_PENDING': return 'Voltage is low – checking that it lasts before calling it a fault.';
-    case 'LOSS_PENDING': return 'Voltage has dropped to almost zero – checking that it lasts.';
-    case 'RECOVERING': return 'Voltage is back – checking that it stays steady.';
+    case 'UV_PENDING': return 'Voltage is low. Checking that it lasts before calling it a fault.';
+    case 'LOSS_PENDING': return 'Voltage has dropped to almost zero. Checking that it lasts.';
+    case 'RECOVERING': return 'Voltage is back. Checking that it stays steady.';
     default: return 'Waiting for enough readings.';
   }
 }
@@ -249,12 +249,12 @@ export function locationView(status) {
   const SHORT = {
     LOCALIZED_ESTIMATE: 'Supply present before this section, absent after it.',
     AMBIGUOUS: 'A node in between has no valid reading.',
-    SOURCE_OR_UPSTREAM: `No node has supply – source outage or a fault before ${first}.`,
-    INCONSISTENT: 'Readings contradict each other – possibly a sensor problem.',
+    SOURCE_OR_UPSTREAM: `No node has supply: a source outage or a fault before ${first}.`,
+    INCONSISTENT: 'Readings contradict each other, possibly a sensor problem.',
     INSUFFICIENT_DATA: 'No valid readings to compare.',
   };
   let short = SHORT[loc] ?? '';
-  if (!short && status.status === 'UNDERVOLTAGE') short = 'Supply is present everywhere – nothing to locate.';
+  if (!short && status.status === 'UNDERVOLTAGE') short = 'Supply is present everywhere, so there is nothing to locate.';
   if (!short && status.display_status === 'DEGRADED_UNKNOWN') short = 'No supply loss in the valid readings.';
   return { ...view, short };
 }
@@ -310,7 +310,7 @@ function locationDetail(status) {
 
 // The isolation status: command and feedback are two separate facts.
 //   Command:  Not requested / Command issued   (Unknown when the controller is not reporting)
-//   Feedback: Confirmed open / Not confirmed / Unavailable   (— when nothing was commanded)
+//   Feedback: Confirmed open / Not confirmed / Unavailable   (Not needed when nothing was commanded)
 export function shutdownView(status) {
   const cmd = status.isolation_command_state;
   const fb = status.isolation_feedback_state;
@@ -321,14 +321,14 @@ export function shutdownView(status) {
 
   let feedback;
   if (cmd !== 'COMMANDED') {
-    feedback = { text: '—', tone: 'grey', detail: 'Nothing to confirm.' };
+    feedback = { text: 'Not needed', tone: 'grey', detail: 'Nothing was commanded, so there is nothing to confirm.' };
   } else if (fb === 'OPEN') {
     feedback = { text: 'Confirmed open', tone: 'green', detail: 'The switch feedback signal reports the switch is open.' };
   } else if (fb === 'TIMEOUT' || fb === 'CONTRADICTORY') {
     feedback = {
       text: 'Not confirmed',
       tone: 'red',
-      detail: fb === 'TIMEOUT' ? 'No "open" signal within the configured time – the switch may not have opened.' : 'The feedback disagrees with the command.',
+      detail: fb === 'TIMEOUT' ? 'No "open" signal within the configured time, so the switch may not have opened.' : 'The feedback disagrees with the command.',
     };
   } else if (fb === 'NOT_FITTED') {
     feedback = { text: 'Unavailable', tone: 'grey', detail: 'This switch has no feedback signal, so opening cannot be confirmed.' };

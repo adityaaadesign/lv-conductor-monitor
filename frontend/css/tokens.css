@@ -1,54 +1,70 @@
-/* Design tokens. The page is neutral; colour is used only for status:
-   green = normal, amber = warning, red = abnormal, grey = unknown / no valid data.
-   Every status also carries a text label. js/theme.js sets data-theme on <html>. */
+/* Design tokens.
+   Look: soft frosted light page with warm peach and cool blue glows, white rounded cards,
+   black pill controls and a black lower band. One light theme only.
+   Status colours (red / amber / green / grey) still mark abnormal states, and every status
+   also carries a text label. */
+
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/manrope-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/manrope-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/manrope-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/manrope-latin-700-normal.woff2") format("woff2"); }
+
 :root {
-  --bg: #f7f7f8;
+  --page: #eceef1;
   --surface: #ffffff;
-  --surface-2: #f2f2f4;
-  --border: #e4e4e7;
-  --border-strong: #cfcfd5;
-  --text: #18181b;
-  --text-2: #3f3f46;
-  --text-3: #62626b;
-  --focus: #2563eb;
+  --surface-2: #f3f4f6;
+  --border: #e6e7ea;
+  --border-strong: #c9ccd2;
+  --text: #121316;
+  --text-2: #3d4047;
+  --text-3: #5f636b;
+  --ink: #0d0d0f;           /* black pills, arrow buttons, the lower band */
+  --on-ink: #ffffff;
+  --focus: #2f6fe4;
 
-  --green: #11704a;
-  --green-bg: #e7f4ed;
-  --amber: #855000;
-  --amber-bg: #fbf0da;
-  --red: #b42318;
-  --red-bg: #fdecea;
-  --grey: #5b6270;
-  --grey-bg: #edeef1;
+  /* Background glows (the reference's blurred photo look, drawn with CSS) */
+  --glow-peach: rgba(255, 150, 90, .55);
+  --glow-cream: rgba(255, 222, 186, .65);
+  --glow-blue: rgba(178, 199, 226, .75);
 
-  --line-nosupply: #a6abb5;
+  --red: #c42b1c;
+  --red-bg: #fde7e4;
+  --amber: #8a5400;
+  --amber-bg: #fcefd6;
+  --green: #17794b;
+  --green-bg: #e2f3ea;
+  --grey: #5f636b;
+  --grey-bg: #eef0f3;
 
-  --radius: 14px;
-  --radius-s: 8px;
-  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --line-live: #2b2d33;
+  --line-off: #b9bdc4;
+
+  --radius-l: 24px;          /* cards */
+  --radius: 18px;            /* inner tiles */
+  --pill: 999px;             /* nav, tabs, chips, round buttons */
+  --shadow: 0 1px 2px rgba(16, 18, 24, .04), 0 8px 24px rgba(16, 18, 24, .05);
+  --font: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-  --bg: #0c0c0e;
-  --surface: #141417;
-  --surface-2: #1d1d21;
-  --border: #29292e;
-  --border-strong: #3d3d44;
-  --text: #ededef;
-  --text-2: #c2c2c9;
-  --text-3: #95959e;
-  --focus: #7aa7ff;
-
-  --green: #4cc38a;
-  --green-bg: #112a1e;
-  --amber: #e9b04a;
-  --amber-bg: #2c2311;
-  --red: #fa7a6e;
-  --red-bg: #351816;
-  --grey: #9da3ae;
-  --grey-bg: #222429;
-
-  --line-nosupply: #565b66;
+/* The black lower band re-maps the same names, so the diagram and lists can be reused there. */
+.band {
+  --surface: #1b1c1f;
+  --surface-2: #26272b;
+  --border: #303136;
+  --border-strong: #4a4c53;
+  --text: #f4f4f5;
+  --text-2: #d0d1d5;
+  --text-3: #a4a6ad;
+  --red: #ff7d6e;
+  --red-bg: #43201b;
+  --amber: #f3b54d;
+  --amber-bg: #3a2c12;
+  --green: #5fd09a;
+  --green-bg: #173226;
+  --grey: #a4a6ad;
+  --grey-bg: #2a2b2f;
+  --line-live: #eceef1;
+  --line-off: #50535a;
   color-scheme: dark;
 }

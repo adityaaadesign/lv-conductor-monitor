@@ -46,19 +46,22 @@ npm test
 
 ## 2. The dashboard (one page)
 
+**Look:** a single light theme on a soft blurred background (peach glow top right, blue-grey glow top left), white rounded cards with a round icon badge and a round black arrow, and a black lower band for the diagram, events and details. Font: Manrope (self-hosted, OFL licence in `frontend/fonts/`). Each card's arrow opens the details panel that explains it.
+
 **Always visible** (top to bottom):
 
 | Part | What it shows |
 |---|---|
-| **Header** | Project name, **Connected / Disconnected**, the **DEMO / LIVE** switch and a **light / dark** theme button (follows the system until you press it, then remembered) |
+| **Header** | Project name, the **DEMO / LIVE** pill switch in the middle, a CSV download button and **Connected / Disconnected** |
 | **Safety notice** | DEMO MODE strip (readings and switch signals are simulated) – never hidden |
-| **Scenario buttons** (DEMO only) | Five simulation buttons and a one-line result ("✓ all expected results seen") |
+| **Scenario picker** (DEMO only) | A menu of the five simulated scenarios with a **Run** button, and a one-line result ("all expected results seen") |
 | **Feeder status** | One big word – NORMAL · FAULT SUSPECTED · ISOLATION PENDING · ISOLATED · DEGRADED / UNKNOWN – and one short sentence |
 | **Fault location** | e.g. "Possible interruption between Node A and Node B" with an **Estimate** tag and "not proof of a physical break" – or "Location uncertain" |
-| **Switch** | **Command:** Not requested / Command issued. **Feedback:** Confirmed open / Not confirmed / Unavailable |
-| **Feeder diagram** | Supply, switch, Node A, Node B, Node C. Green = normal, red dashes + ✕ = possible interruption, amber + ? = uncertain, grey = no supply. The switch is drawn open only when feedback confirms it. Vertical on phones. |
-| **Node readings** | Node name, voltage dial, and Normal / Low Voltage / No Supply / No Data |
-| **Recent events** | The latest 3 events, plus a CSV download link |
+| **Shutdown** card | Two steps: **1 Commanded** (did the controller tell the switch to open: Not requested / Command issued) and **2 Confirmed** (did the switch report that it opened: Confirmed open / Not confirmed / Unavailable). The line counts as off only after step 2. |
+| **Feeder diagram** | Supply, switch, Node A, Node B, Node C. Solid dark line = supply present, red dashes + ✕ = possible interruption, amber + ? = uncertain, light grey = no supply. Colour is used only for what is abnormal, so a normal line looks calm and a fault stands out (the idea behind ISA-101 control-room screens). The switch is drawn open only when feedback confirms it. Vertical on phones. |
+| **Node cards** (2 × 2 with the fault location) | Node name, Normal / Low Voltage / No Supply / No Data, and an arc meter: a thick arc that fills up to the reading (peach-to-dark when normal, amber when low, red with no supply) with the number inside, a thin zone ring and a nominal tick. No needle. |
+| **Events / Controller** | One quiet line each under the cards: how many events are open, and whether the controller is reporting |
+| **Recent events** (black band) | The latest 3 events as coloured tiles (red = critical, olive = warning, grey = info), plus a CSV download link |
 
 **Collapsed rows** (mostly under **Details**; click or press Enter to open):
 
@@ -66,7 +69,7 @@ npm test
 |---|---|
 | Why was this fault detected? | The reasoning, each node's reading, and the limits used |
 | How was the section estimated? | Which nodes had supply, which did not, and the limits of the method |
-| Isolation details | Command time, raw feedback signal, confirmation timeout, controller trip reason |
+| Shutdown details | Command time, raw feedback signal, confirmation timeout, controller trip reason |
 | Technical details | Per-node reading validity, supply, last update time, sensor status; data source; controller; database; internal state |
 | Each event (click it) | Start/end, duration, section, shutdown result, saved readings, timeline |
 | View all events | The full saved list (latest 50) with CSV export |
@@ -189,8 +192,8 @@ npm run send-test -- --scenario break
   they are not real measurements.
 - Check the live API in one step (before connecting the ESP32): `npm run api-check` (laptop) or
   `npm run api-check -- --url https://lv-monitor-api.<your-subdomain>.workers.dev --key <key>` (online).
-- Each node card shows a **voltage dial**, **Online / Stale Data / Offline** and the time of its last valid report.
-  Without a valid reading the dial has no needle and shows `— V` – never 0 V.
+- Each node card shows an **arc voltage meter**, **Online / Stale Data / Offline** and the time of its last valid report.
+  Without a valid reading the arc stays empty and shows "No reading" – never 0 V.
 - Everything the firmware must send: [docs/HARDWARE_INTEGRATION.md](docs/HARDWARE_INTEGRATION.md).
 
 ### Putting it online
@@ -248,7 +251,7 @@ The older five-page dashboard is kept in `archive/` for reference only and is no
 - the live input (keys, malformed and invalid reports, duplicates, fault detection over HTTP);
 - hosting support (`DEVICE_KEYS` variable, `/api/v1/health`, the `api-check` tool, CORS for the Vercel dashboard, the Vercel build, Online / Stale Data / Offline labels);
 - the Cloudflare Worker with a D1 test double (`tests/cloudflare/`): telemetry, wrong keys, validation, a node going Stale → Offline, the once-a-minute check, data kept in the database, simultaneous reports, CORS, detection with 5 s reports, and all 18 scenarios giving identical results when the memory is saved and restored before every step;
-- the voltage dials (range and bands from the configuration, no needle and no number without a valid reading);
+- the arc voltage meters (range and zones from the configuration, fill colour by zone, an empty arc and no number without a valid reading);
 - safety boundaries (demo mode refuses device data; no route or code path can send commands to hardware);
 - the example messages in the documentation must pass the real validator;
 - the firmware core logic (compiled with `g++`): 51 C++ checks, plus its reports fed into the real server

@@ -24,8 +24,8 @@
   "button": {
     "order": 3,
     "label": "Suspected Line Interruption",
-    "does": "After 3 s the simulated wire between Node A and Node B breaks. The simulated controller commands a shutdown and the simulated switch confirms it opened.",
-    "wait": "Results appear about 4–5 s after pressing.",
+    "does": "The wire between Node A and Node B breaks. The switch opens and confirms it.",
+    "wait": "Shows after about 5 s.",
     "checks": [
       {
         "text": "Status: ISOLATED.",
