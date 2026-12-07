@@ -1,9 +1,9 @@
 // The dashboard: one minimal page.
 //
-// Always visible:  status · isolation status · feeder diagram · fault location · node cards ·
-//                  latest 3 events · demo buttons (DEMO only) · safety notices
-// Behind "▸" panels (collapsed on load): why · how the section was estimated · isolation
-//                  details · technical details · event details · all events · demo help.
+// Always visible:  demo scenarios (DEMO only) · status · fault location · switch command and
+//                  feedback · feeder diagram · node readings · latest 3 events · safety notices
+// Collapsed on load: why · how the section was estimated · isolation details · technical
+//                  details · event details · all events · demo help.
 //
 // The page skeleton (including every <details> panel) is built ONCE. Live updates only
 // replace the contents inside the panels, so an opened panel never snaps shut while it is
@@ -29,6 +29,7 @@ let events = [];                // recent meaningful events (newest first)
 const eventDetails = new Map(); // event_id -> loaded detail (timeline + snapshot)
 const openPanels = new Set();   // data-key of event panels that are open
 let actionError = '';
+let starting = false;           // a scenario request is on its way
 let vertical = false;           // diagram orientation (vertical on narrow screens)
 
 const isDemo = () => store.config.mode === 'sim';
@@ -43,7 +44,11 @@ function put(id, html) {
   if (lastHtml[id] === html) return;
   lastHtml[id] = html;
   const el = document.getElementById(id);
-  if (el) el.innerHTML = html;
+  if (!el) return;
+  // A redrawn list must not drop the keyboard focus.
+  const focusKey = el.contains(document.activeElement) ? document.activeElement.closest('details[data-key]')?.dataset.key : null;
+  el.innerHTML = html;
+  if (focusKey) el.querySelector(`details[data-key="${focusKey}"] > summary`)?.focus({ preventScroll: true });
 }
 function setText(id, text) {
   const el = document.getElementById(id);
@@ -54,11 +59,15 @@ function setTone(id, base, tone) {
   if (el) el.className = `${base} tone-${tone}`;
 }
 
+const factTone = (tone) => (tone === 'green' || tone === 'grey' ? 'quiet' : '');
+
 // ---- B. Status ---------------------------------------------------------------------------------
 function renderStatus(s) {
   const d = DISPLAY_STATUS[s.display_status];
-  setTone('status-card', 'card status', d.tone);
-  put('p-status', `<div class="word">${esc(d.label)}</div><div class="why-line">${esc(summarySentence(s))}</div>`);
+  setTone('status-card', 'panel overview', d.tone);
+  put('p-status', `<div class="word">${esc(d.label)}</div><p class="why-line">${esc(summarySentence(s))}</p>`);
+  const title = `${d.label} · Line Break Monitor`;
+  if (document.title !== title) document.title = title;
   const fault = ['FAULT_SUSPECTED', 'ISOLATION_PENDING', 'ISOLATED'].includes(s.display_status);
   setText('why-summary', fault ? 'Why was this fault detected?' : 'Why this status?');
   const readings = s.nodes.map((n) => {
@@ -73,8 +82,8 @@ function renderStatus(s) {
 // ---- E. Isolation status ---------------------------------------------------------------------------
 function renderIsolation(s) {
   const v = shutdownView(s);
-  const box = (k, x) => `<div class="iso tone-${x.tone}"><div class="k">${k}</div><div class="v">${esc(x.text)}</div></div>`;
-  put('p-iso', `<div class="iso-grid">${box('Command', v.command)}${box('Feedback', v.feedback)}</div>
+  const box = (k, x) => `<div class="tone-${x.tone}"><dt>${k}</dt><dd class="${factTone(x.tone)}">${esc(x.text)}</dd></div>`;
+  put('p-iso', `<dl class="fact-pair">${box('Switch command', v.command)}${box('Switch feedback', v.feedback)}</dl>
     <div class="iso-note">${isDemo() ? 'Simulated switch. ' : ''}A command alone is not a confirmed shutdown. This page cannot operate any switch.</div>`);
   const iso = s.isolation ?? {};
   const rows = [
@@ -97,11 +106,9 @@ function renderFeeder(s) {
   const loc = locationView(s);
   const tone = { ESTIMATE: 'red', UNCERTAIN: 'amber', NONE: 'green' }[loc.certainty];
   const caution = loc.certainty === 'NONE' ? '' : ' Estimate from voltage readings – not proof of a physical break.';
-  put('p-location', `<div class="location tone-${tone}">
-      <span class="where">${esc(loc.headline)}</span>
-      ${loc.certainty === 'ESTIMATE' ? '<span class="tag estimate">Estimate</span>' : ''}
-      ${loc.short || caution ? `<span class="short">${esc(loc.short)}${esc(caution)}</span>` : ''}
-    </div>`);
+  put('p-location', `<dl class="tone-${tone}"><dt>Fault location</dt>
+      <dd class="${factTone(tone)}">${esc(loc.headline)} ${loc.certainty === 'ESTIMATE' ? '<span class="tag estimate">Estimate</span>' : ''}
+      ${loc.short || caution ? `<span class="short">${esc(loc.short)}${esc(caution)}</span>` : ''}</dd></dl>`);
   put('d-section', `<p>${esc(loc.reason)}</p>
     ${loc.observations.length ? `<div class="muted small">What each node showed:</div><ul>${loc.observations.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
     <div class="muted small" style="margin-top:8px">How it works and its limits:</div>
@@ -131,7 +138,8 @@ function renderFeeder(s) {
     }
     else if (n.display_state === 'CHECKING') hint = nodeCheckingText(n);
     else if (n.display_state === 'NO_DATA') hint = 'Not counted as 0 V';
-    return `<div class="node tone-${d.tone}"><div class="name">${esc(n.label)}</div>${volts}${pill(d.label, d.tone)}${hint ? `<div class="hint">${esc(hint)}</div>` : ''}${connLine}</div>`;
+    const flag = n.isolation_effect === 'UNCONFIRMED' ? ' flag' : '';
+    return `<div class="node tone-${d.tone}"><div class="node-head"><span class="name">${esc(n.label)}</span>${pill(d.label, d.tone)}</div>${volts}<div>${hint ? `<div class="hint${flag}">${esc(hint)}</div>` : ''}${connLine}</div></div>`;
   }).join(''));
   put('p-gauge-legend', gaugeLegend(dial));
 
@@ -202,7 +210,7 @@ function eventItem(e, scope) {
 }
 
 function renderEvents() {
-  put('p-events', events.length ? events.slice(0, 3).map((e) => eventItem(e, 'main')).join('') : '<li class="empty">No fault events yet.</li>');
+  put('p-events', events.length ? events.slice(0, 3).map((e) => eventItem(e, 'main')).join('') : `<li class="empty">No fault events yet.${isDemo() ? ' Run a scenario above to create one.' : ''}</li>`);
   setText('allev-summary', `View all events (${events.length}${events.length === 50 ? '+' : ''})`);
   put('d-allev', events.length
     ? `<ul class="events">${events.map((e) => eventItem(e, 'all')).join('')}</ul>
@@ -236,23 +244,28 @@ async function loadEvents() {
 // ---- G. Demo testing ------------------------------------------------------------------------------------
 function demoCard() {
   if (!isDemo()) return '';
-  const howto = buttons.map((b, i) => `<li><b>${i + 1}. ${esc(b.button.label)}</b> – ${esc(b.button.does)} <span class="muted">${esc(b.button.wait)}</span>
+  const howto = buttons.map((b) => `<li><b>${esc(b.button.label)}</b> – ${esc(b.button.does)} <span class="muted">${esc(b.button.wait)}</span>
     <ul>${b.button.checks.map((c) => `<li>${esc(c.text)}</li>`).join('')}</ul></li>`).join('');
-  return `<section class="card demo-card" aria-label="Demo testing">
-    <div class="card-head"><h2>Demo testing</h2><span class="tag sim">Simulation only</span></div>
-    <p class="demo-note">Each button resets the simulated line and starts a simulated situation (the fault begins after about 3 s). These buttons cannot reach any real hardware.</p>
-    <div class="buttons">${buttons.map((b, i) => `<button type="button" class="test-btn" data-run="${esc(b.id)}" title="Start the simulated scenario: ${esc(b.button.label)}"><span class="n">${i + 1}</span>${esc(b.button.label)}</button>`).join('')}</div>
-    <div class="run" id="p-run"></div>
-    <details class="more" data-key="expected"><summary>Expected results</summary><div class="dbody" id="d-expected"></div></details>
-    <details class="more" data-key="howto"><summary>How to use this demo</summary><div class="dbody">
-      <p>Press a button, wait a few seconds, and compare the screen with the expected results. "Expected results" ticks each line automatically when the screen matches.</p>
-      <ol style="padding-left:18px">${howto}</ol></div></details>
+  return `<section class="scenarios" aria-label="Demo testing (simulation only)">
+    <div class="buttons">${buttons.map((b) => `<button type="button" class="test-btn" aria-pressed="false" data-run="${esc(b.id)}" title="Start the simulated scenario: ${esc(b.button.label)}">${esc(b.button.label)}</button>`).join('')}</div>
+    <div class="scenario-foot">
+      <div class="run" id="p-run"></div>
+      <div class="scenario-help">
+        <details data-key="expected"><summary>Expected results</summary><div class="dbody" id="d-expected"></div></details>
+        <details data-key="howto"><summary>How to use this demo</summary><div class="dbody">
+          <p>Press a button, wait a few seconds, and compare the screen with the expected results. "Expected results" ticks each line automatically when the screen matches. These buttons cannot reach any real hardware.</p>
+          <ol style="padding-left:18px">${howto}</ol></div></details>
+      </div>
+    </div>
   </section>`;
 }
 
 function renderDemo(s) {
   const running = s.simulation?.running ? s.simulation.scenario_id : null;
-  for (const el of main.querySelectorAll('button[data-run]')) el.classList.toggle('active', el.dataset.run === running);
+  for (const el of main.querySelectorAll('button[data-run]')) {
+    el.classList.toggle('active', el.dataset.run === running);
+    el.setAttribute('aria-pressed', String(el.dataset.run === running));
+  }
   const active = buttons.find((b) => b.id === running);
   let run = actionError ? `<div class="error">${esc(actionError)}</div>` : '';
   let expected = '<p class="muted small">Press a button to start a scenario.</p>';
@@ -260,12 +273,12 @@ function renderDemo(s) {
     const checks = active.button.checks.map((c) => ({ ...c, ok: checkPasses(c, s) }));
     const passed = checks.filter((c) => c.ok).length;
     const secs = Math.floor((s.simulation.elapsed_ms ?? 0) / 1000);
-    run += `Running: <b>${esc(active.button.label)}</b> · ${secs} s · ${passed === checks.length
+    run += `Running for <span class="num">${secs} s</span> · ${passed === checks.length
       ? `<span class="res-ok">✓ all ${checks.length} expected results seen</span>`
       : `<span class="res-wait">${passed} of ${checks.length} expected results seen so far</span>`}`;
     expected = `<ul class="checklist">${checks.map((c) => `<li class="${c.ok ? 'ok' : 'wait'}"><span class="mark">${c.ok ? '✓' : '…'}</span><span>${esc(c.text)}</span></li>`).join('')}</ul>`;
   } else if (!running) {
-    run += '<span class="muted">No scenario running – the simulated controller is off.</span>';
+    run += '<span class="muted">Pick a scenario to start the simulated line. The fault begins after about 3 s.</span>';
   }
   put('p-run', run);
   put('d-expected', expected);
@@ -274,35 +287,37 @@ function renderDemo(s) {
 // ---- Page skeleton (built once) -------------------------------------------------------------------------------
 function buildLayout() {
   main.innerHTML = `
-    <section class="row-top">
-      <div class="card status" id="status-card">
-        <h2>Feeder status</h2>
+    ${demoCard()}
+    <section class="panel overview" id="status-card" aria-label="Feeder status">
+      <div class="status" aria-live="polite">
+        <h2 class="label">Feeder status</h2>
         <div id="p-status"></div>
-        <details class="more" data-key="why"><summary id="why-summary">Why this status?</summary><div class="dbody" id="d-why"></div></details>
       </div>
-      <div class="card" id="iso-card">
-        <h2>Isolation status</h2>
+      <div class="facts">
+        <div id="p-location"></div>
         <div id="p-iso"></div>
-        <details class="more" data-key="iso"><summary>Isolation details</summary><div class="dbody" id="d-iso"></div></details>
       </div>
     </section>
-    <section class="card">
-      <div class="card-head"><h2>Feeder</h2><div class="legend">${diagramLegend()}</div></div>
+    <section class="panel">
+      <div class="panel-head"><h2>Feeder</h2><div class="legend">${diagramLegend()}</div></div>
       <div id="p-diagram"></div>
-      <div id="p-location"></div>
-      <details class="more" data-key="section"><summary>How was the section estimated?</summary><div class="dbody" id="d-section"></div></details>
       <div class="nodes" id="p-nodes"></div>
       <div class="gauge-legend" id="p-gauge-legend"></div>
-      <details class="more" data-key="tech"><summary>Technical details</summary><div class="dbody" id="d-tech"></div></details>
     </section>
-    <section class="row-bottom">
-      <div class="card">
-        <div class="card-head"><h2>Recent events</h2><a class="link" href="${csvUrl()}" download>Download CSV</a></div>
+    <div class="columns">
+      <section class="panel">
+        <div class="panel-head"><h2>Recent events</h2><a class="link" href="${csvUrl()}" download>Download CSV</a></div>
         <ul class="events" id="p-events"></ul>
-        <details class="more" data-key="allev"><summary id="allev-summary">View all events</summary><div class="dbody" id="d-allev"></div></details>
-      </div>
-      ${demoCard()}
-    </section>`;
+        <details class="row" data-key="allev"><summary id="allev-summary">View all events</summary><div class="dbody" id="d-allev"></div></details>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Details</h2></div>
+        <details class="row" data-key="why"><summary id="why-summary">Why this status?</summary><div class="dbody" id="d-why"></div></details>
+        <details class="row" data-key="section"><summary>How was the section estimated?</summary><div class="dbody" id="d-section"></div></details>
+        <details class="row" data-key="iso"><summary>Isolation details</summary><div class="dbody" id="d-iso"></div></details>
+        <details class="row" data-key="tech"><summary>Technical details</summary><div class="dbody" id="d-tech"></div></details>
+      </section>
+    </div>`;
 
   // Choose the diagram orientation from the space available (vertical on phones).
   const holder = document.getElementById('p-diagram');
@@ -358,13 +373,18 @@ document.addEventListener('toggle', (ev) => {
 
 main.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button[data-run]');
-  if (!b) return;
+  if (!b || starting) return;
   actionError = '';
+  starting = true;
+  b.disabled = true;
   try {
     await postJson('/sim/run', { scenario_id: b.dataset.run, fresh: true });
   } catch (err) {
     actionError = `Could not start the scenario: ${err.message}`;
   }
+  starting = false;
+  b.disabled = false;
+  b.focus({ preventScroll: true });
   loadEvents();
   scheduleRender();
 });
@@ -394,10 +414,9 @@ function wantedMode() {
 
 function renderModeSwitch(active, liveNote = '') {
   const el = document.getElementById('mode-switch');
-  const opt = (mode, title, sub, disabledNote) => `<button type="button" role="radio" class="ms-opt ${mode}${active === mode ? ' on' : ''}"
-      data-mode="${mode}" aria-checked="${active === mode}" ${disabledNote ? `disabled title="${esc(disabledNote)}"` : ''}>
-      <span class="ms-title">${title}</span><span class="ms-sub">${sub}</span></button>`;
-  el.innerHTML = opt('demo', 'DEMO', 'Simulated') + opt('live', 'LIVE', 'Real device', liveNote);
+  const opt = (mode, title, hint, disabledNote) => `<button type="button" role="radio" class="ms-opt ${mode}${active === mode ? ' on' : ''}"
+      data-mode="${mode}" aria-checked="${active === mode}" title="${esc(disabledNote || hint)}" ${disabledNote ? 'disabled' : ''}>${title}</button>`;
+  el.innerHTML = opt('demo', 'DEMO', 'Simulated data') + opt('live', 'LIVE', 'Real device', liveNote);
   el.hidden = false;
   el.onclick = (e) => {
     const b = e.target.closest('button[data-mode]');
@@ -440,7 +459,7 @@ async function boot() {
     isDemo() && !demoEngine ? 'This server runs in DEMO mode (npm run sim). Start it with npm start for LIVE.' : '');
   document.getElementById('demo-strip').hidden = !isDemo();
   document.getElementById('demo-where').textContent = demoEngine
-    ? 'Runs only in this browser tab – nothing is sent to the server; the history is cleared when you reload.'
+    ? '· Runs only in this browser tab – nothing is sent to the server; the history is cleared when you reload.'
     : '';
   if (demoEngine) {
     document.addEventListener('click', (e) => {

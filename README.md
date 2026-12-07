@@ -46,21 +46,21 @@ npm test
 
 ## 2. The dashboard (one page)
 
-**Always visible** (the minimal screen):
+**Always visible** (top to bottom):
 
 | Part | What it shows |
 |---|---|
-| **Header** | Project name, a small **DEMO** or **LIVE** badge, and **Connected / Disconnected** |
+| **Header** | Project name, **Connected / Disconnected**, the **DEMO / LIVE** switch and a **light / dark** theme button (follows the system until you press it, then remembered) |
 | **Safety notice** | DEMO MODE strip (readings and switch signals are simulated) – never hidden |
+| **Scenario buttons** (DEMO only) | Five simulation buttons and a one-line result ("✓ all expected results seen") |
 | **Feeder status** | One big word – NORMAL · FAULT SUSPECTED · ISOLATION PENDING · ISOLATED · DEGRADED / UNKNOWN – and one short sentence |
-| **Isolation status** | **Command:** Not requested / Command issued. **Feedback:** Confirmed open / Not confirmed / Unavailable |
-| **Feeder diagram** | Supply, switch, Node A, Node B, Node C. Green = normal, red dashes + ✕ = possible interruption, amber + ? = uncertain, grey = no supply. The switch is drawn open only when feedback confirms it. Vertical on phones. |
 | **Fault location** | e.g. "Possible interruption between Node A and Node B" with an **Estimate** tag and "not proof of a physical break" – or "Location uncertain" |
-| **Node cards** | Node name, voltage, and Normal / Low Voltage / No Supply / No Data |
+| **Switch** | **Command:** Not requested / Command issued. **Feedback:** Confirmed open / Not confirmed / Unavailable |
+| **Feeder diagram** | Supply, switch, Node A, Node B, Node C. Green = normal, red dashes + ✕ = possible interruption, amber + ? = uncertain, grey = no supply. The switch is drawn open only when feedback confirms it. Vertical on phones. |
+| **Node readings** | Node name, voltage dial, and Normal / Low Voltage / No Supply / No Data |
 | **Recent events** | The latest 3 events, plus a CSV download link |
-| **Demo testing** (DEMO only) | Five simulation buttons and a one-line result ("✓ all expected results seen") |
 
-**Behind "▸" panels** (all collapsed when the page opens; click or press Enter to open):
+**Collapsed rows** (mostly under **Details**; click or press Enter to open):
 
 | Panel | What it contains |
 |---|---|
@@ -88,7 +88,7 @@ What the statuses mean:
 
 ## 3. Demo testing – how to run each scenario and check it passed
 
-Press a button in **Demo testing**. It resets the simulated line, starts the scenario, and the fault begins
+Press a scenario button at the top of the page. It resets the simulated line, starts the scenario, and the fault begins
 about **3 seconds** later. The line under the buttons says how many expected results have been seen; when it
 shows **"✓ all … expected results seen"** the scenario behaved correctly. Open **Expected results** to see each
 item tick.
