@@ -76,7 +76,7 @@ function renderStatus(s) {
   }).join('');
   put('d-why', `<ul>${s.explanation.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
     <div class="muted small" style="margin-top:8px">Node readings used:</div><ul>${readings}</ul>
-    <div class="muted small">Limits used: low voltage below ${fmtV(store.config.detection.uv_pickup_pu * store.config.nominal_voltage_v, 0)} V for ${store.config.detection.uv_persistence_ms / 1000} s; no supply below ${fmtV(store.config.detection.loss_pickup_pu * store.config.nominal_voltage_v, 0)} V for ${store.config.detection.loss_persistence_ms / 1000} s (starting values, not yet validated on hardware).</div>`);
+    <div class="muted small">Limits used: low voltage below ${fmtV(store.config.detection.uv_pickup_pu * store.config.nominal_voltage_v, 1)} V for ${store.config.detection.uv_persistence_ms / 1000} s; no supply below ${fmtV(store.config.detection.loss_pickup_pu * store.config.nominal_voltage_v, 1)} V for ${store.config.detection.loss_persistence_ms / 1000} s (starting values, not yet validated on hardware).</div>`);
 }
 
 // ---- E. Isolation status ---------------------------------------------------------------------------

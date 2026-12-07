@@ -76,7 +76,7 @@ function nodeCircle(x, y, node, def) {
     <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="700">${esc(def.node_id.replace(/^N-/, ''))}</text>`;
 }
 
-const reading = (n) => (n.display_state === 'NO_DATA' ? 'No data' : `${fmtV(n.last_valid_voltage_rms, 0)} V`);
+const reading = (n) => (n.display_state === 'NO_DATA' ? 'No data' : `${fmtV(n.last_valid_voltage_rms, 1)} V`);
 
 export function feederDiagram(topology, status, vertical) {
   const nodes = topology.nodes;

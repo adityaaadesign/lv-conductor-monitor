@@ -15,7 +15,10 @@ import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { loadConfig, loadDeviceKeys } from '../server/config/load-config.js';
 
-const VOLTS = { 'N-A': 229.1, 'N-B': 227.6, 'N-C': 226.0 };   // example values only – not a calibration
+// Example readings just under the configured nominal voltage – not a calibration.
+const NOMINAL = loadConfig().feeder.nominal_voltage_v;
+const volts = (pu) => Math.round(NOMINAL * pu * 10) / 10;
+const VOLTS = { 'N-A': volts(0.996), 'N-B': volts(0.99), 'N-C': volts(0.984) };
 
 function report(controllerId, bootId, seq, nodeIds, overrides = {}) {
   return {
@@ -28,7 +31,7 @@ function report(controllerId, bootId, seq, nodeIds, overrides = {}) {
     time_synced: false,
     firmware_version: 'test-sender-api-check',
     report_interval_ms: 1000,
-    nodes: nodeIds.map((id) => ({ node_id: id, voltage_rms: VOLTS[id] ?? 230, supply_present: true, data_valid: true, sensor_status: 'OK' })),
+    nodes: nodeIds.map((id) => ({ node_id: id, voltage_rms: VOLTS[id] ?? NOMINAL, supply_present: true, data_valid: true, sensor_status: 'OK' })),
     protection: null,
     ...overrides,
   };

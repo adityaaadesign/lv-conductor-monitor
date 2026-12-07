@@ -7,11 +7,11 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createApp } from '../../cloudflare/src/app.js';
 import { FakeD1 } from './fake-d1.js';
-import { quietLogger, T0 } from '../helpers.js';
+import { quietLogger, T0, TEST_SCALE } from '../helpers.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const readJson = (f) => JSON.parse(readFileSync(path.join(root, f), 'utf8'));
-const files = { feeder: readJson('config/feeder.json'), detection: readJson('config/detection.json'), server: readJson('config/server.json') };
+const files = { feeder: { ...readJson('config/feeder.json'), ...TEST_SCALE }, detection: readJson('config/detection.json'), server: readJson('config/server.json') };
 const MIGRATION = readFileSync(path.join(root, 'cloudflare/migrations/0001_initial.sql'), 'utf8');
 const KEY = 'cloud-test-key-0123456789';
 const DASH = 'https://lv-conductor-monitor.vercel.app';

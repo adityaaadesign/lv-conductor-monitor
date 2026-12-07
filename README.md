@@ -95,7 +95,7 @@ item tick.
 
 | # | Button | Wait | A successful result looks like this |
 |---|---|---|---|
-| 1 | Normal Operation | ~2 s | NORMAL · all nodes Normal (~226–229 V) · "No interruption detected" · Command: Not requested |
+| 1 | Normal Operation | ~2 s | NORMAL · all nodes Normal (~11.8–12 V) · "No interruption detected" · Command: Not requested |
 | 2 | Low Voltage | ~7 s | FAULT SUSPECTED · "Voltage at Node C is below the configured threshold." · Node C Low Voltage (~184 V) · Command: Not requested (low voltage alone does not cause a shutdown) |
 | 3 | Suspected Line Interruption | ~5 s | ISOLATED · red ✕ between A and B · "Possible interruption between Node A and Node B" (Estimate) · Command issued · Feedback: Confirmed open. All nodes then read ~0 V because the shutdown switched the line off on purpose – the cards say so. |
 | 4 | Isolation Not Confirmed | ~7 s | ISOLATION PENDING – **never** ISOLATED · section A–B · Command issued · Feedback: Not confirmed · "Shutdown not confirmed by switch" event |
@@ -121,7 +121,7 @@ The same checklists are also checked automatically by `npm test`. To print a sce
 Example: button 3, a break between Node A and Node B.
 
 1. **Simulated line** (`server/simulation/feeder-physics.js`): the wire between A and B "breaks". B and C now
-   see 0 V; A still sees ~229 V.
+   see 0 V; A still sees ~12 V.
 2. **Simulated controller** (`virtual-controller.js`), playing the ESP32: measures every node 50 times a second
    and averages each second into one report. Its own protection rule sees "A has supply, B and C have none"
    for 1 s, commands its switch to open and sends a report immediately.

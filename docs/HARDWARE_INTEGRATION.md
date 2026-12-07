@@ -48,7 +48,7 @@ One report covers **all nodes this controller measures** plus the switch status:
   "firmware_version": "0.1.0",
   "report_interval_ms": 1000,
   "nodes": [
-    { "node_id": "N-A", "voltage_rms": 229.1, "supply_present": true,  "data_valid": true, "sensor_status": "OK" },
+    { "node_id": "N-A", "voltage_rms": 11.9, "supply_present": true,  "data_valid": true, "sensor_status": "OK" },
     { "node_id": "N-B", "voltage_rms": 0.6,   "supply_present": false, "data_valid": true, "sensor_status": "OK" },
     { "node_id": "N-C", "voltage_rms": null,  "supply_present": null,  "data_valid": false, "sensor_status": "ADC_FAULT" }
   ],

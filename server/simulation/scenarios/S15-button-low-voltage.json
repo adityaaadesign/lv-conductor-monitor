@@ -2,7 +2,7 @@
   "id": "S15",
   "title": "Low voltage at Node C (stays low)",
   "category": "Test button",
-  "description": "After 3 s a heavy simulated load pulls Node C down to about 184 V (80 % of 230 V) and keeps it there.",
+  "description": "After 3 s a heavy simulated load pulls Node C down to about 9.6 V (80 % of 12 V) and keeps it there.",
   "what_to_look_for": [
     "Node C changes to 'Checking…' and then to 'Low voltage'.",
     "The status becomes FAULT SUSPECTED; no shutdown is ordered because the supply is still present."
@@ -16,13 +16,13 @@
       "action": "set_node_drop",
       "node": "N-C",
       "pu": 0.2,
-      "note": "Node C voltage falls to about 184 V"
+      "note": "Node C voltage falls to about 9.6 V"
     }
   ],
   "button": {
     "order": 2,
     "label": "Low Voltage",
-    "does": "After 3 s, Node C's voltage drops to about 184 V and stays low.",
+    "does": "After 3 s, Node C's voltage drops to about 9.6 V and stays low.",
     "wait": "Node C turns amber after about 4 s; the fault is confirmed after about 7 s (the voltage must stay low for 3 s first).",
     "checks": [
       {
@@ -31,7 +31,7 @@
         "equals": "FAULT_SUSPECTED"
       },
       {
-        "text": "Node C shows Low Voltage (about 184 V).",
+        "text": "Node C shows Low Voltage (about 9.6 V).",
         "path": "nodes.N-C.display_state",
         "equals": "LOW_VOLTAGE"
       },

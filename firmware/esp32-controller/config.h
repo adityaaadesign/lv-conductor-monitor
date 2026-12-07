@@ -68,7 +68,7 @@ static const lvmon::AdcLimits ADC_LIMITS = {4095, 8, 1000, 3100, 0.05f};
 
 // ---- Supply detection (same PLACEHOLDER values as config/detection.json) -------------
 static const lvmon::SupplyThresholds SUPPLY = {
-  230.0f,   // PLACEHOLDER nominal voltage of the test supply
+  12.0f,    // 12 V AC model supply; same as nominal_voltage_v in config/feeder.json
   0.10f,    // PLACEHOLDER loss pickup (per-unit) – must be above the sensor noise floor
   0.15f,    // PLACEHOLDER loss dropout (per-unit)
 };

@@ -19,15 +19,15 @@ using namespace lvmon;
 int main(int argc, char** argv) {
   const std::string scenario = argc > 1 ? argv[1] : "normal";
   const bool feedbackFitted = scenario != "break-no-feedback";
-  static const NodeConfig nodes[3] = {{"N-A", SOURCE, 0.5f}, {"N-B", 0, 0.5f}, {"N-C", 1, 0.5f}};
+  static const NodeConfig nodes[3] = {{"N-A", SOURCE, 0.016f}, {"N-B", 0, 0.016f}, {"N-C", 1, 0.016f}};
   const AdcLimits adc{4095, 8, 1000, 3100, 0.05f};
-  const SupplyThresholds supply{230, 0.10f, 0.15f};
+  const SupplyThresholds supply{12, 0.10f, 0.15f};
   ControllerCore core(nodes, 3, adc, supply, ProtectionSettings{true, 1000, 2000}, 1000, 0);
   ReportIdentity id{"CTRL-01", "5eedf00d", "host-sim", 1000, 20, true, "SW-1"};
 
   const double PI = 3.14159265358979;
   const int samplesPerCycle = 40;              // 2000 Hz / 50 Hz
-  const double peak[3] = {650, 645, 640};      // ≈ 230 V, 228 V, 226 V at 0.5 V/count
+  const double peak[3] = {1061, 1050, 1040};   // ≈ 12.0 V, 11.9 V, 11.8 V at 0.016 V/count
   bool switchClosed = true;
   int64_t switchChangeAt = -1;
   unsigned noise = 12345;

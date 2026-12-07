@@ -151,9 +151,9 @@ Headers: `Content-Type: application/json` and `X-Device-Key: <your key>` (only t
   "firmware_version": "fw-0.1",
   "report_interval_ms": 5000,
   "nodes": [
-    { "node_id": "N-A", "voltage_rms": 229.1, "supply_present": true, "data_valid": true, "sensor_status": "OK" },
-    { "node_id": "N-B", "voltage_rms": 227.6, "supply_present": true, "data_valid": true, "sensor_status": "OK" },
-    { "node_id": "N-C", "voltage_rms": 226.0, "supply_present": true, "data_valid": true, "sensor_status": "OK" }
+    { "node_id": "N-A", "voltage_rms": 11.9, "supply_present": true, "data_valid": true, "sensor_status": "OK" },
+    { "node_id": "N-B", "voltage_rms": 11.8, "supply_present": true, "data_valid": true, "sensor_status": "OK" },
+    { "node_id": "N-C", "voltage_rms": 11.7, "supply_present": true, "data_valid": true, "sensor_status": "OK" }
   ],
   "protection": null
 }

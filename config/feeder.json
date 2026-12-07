@@ -9,13 +9,13 @@
   "name": "Prototype LV radial feeder (single phase)",
 
   "nominal_voltage_v": {
-    "value": 230,
+    "value": 12,
     "unit": "V",
     "placeholder": true,
-    "note": "Set to the actual RMS voltage of the isolated test supply. All voltage thresholds are per-unit of this value."
+    "note": "12 V AC isolated model supply. Confirm with a multimeter on the rig. All voltage thresholds are per-unit of this value."
   },
   "sensor_full_scale_v": {
-    "value": 300,
+    "value": 20,
     "unit": "V",
     "placeholder": true,
     "note": "Highest credible reading after calibration. Readings above this are rejected as OUT_OF_RANGE."
@@ -27,7 +27,7 @@
     "note": "Lowest value on the node dials. Normally 0 V."
   },
   "gauge_max_v": {
-    "value": 300,
+    "value": 18,
     "unit": "V",
     "placeholder": true,
     "note": "Highest value on the node dials. Set it to the range of the actual demonstration circuit (normally the same as sensor_full_scale_v after calibration)."

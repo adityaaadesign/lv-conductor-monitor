@@ -13,9 +13,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { validateReport } from '../../server/ingest/validator.js';
 import { Pipeline } from '../../server/processing/pipeline.js';
-import { testConfig, memoryRepo, quietLogger, T0 } from '../helpers.js';
+import { loadConfig } from '../../server/config/load-config.js';
+import { memoryRepo, quietLogger, T0 } from '../helpers.js';
 
-const config = testConfig();
+const config = loadConfig();   // the real settings: firmware and server must agree on them
 const fw = path.join(config.projectRoot, 'firmware');
 const coreDir = path.join(fw, 'esp32-controller', 'src', 'core');
 const hasGpp = spawnSync('g++', ['--version'], { shell: false }).status === 0;

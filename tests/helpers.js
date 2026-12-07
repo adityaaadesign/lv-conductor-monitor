@@ -8,8 +8,12 @@ import { Pipeline } from '../server/processing/pipeline.js';
 export const T0 = Date.UTC(2026, 0, 1, 0, 0, 0);
 export const quietLogger = { error() {}, warn() {}, log() {} };
 
+// The logic tests use round 230 V sample readings, so they fix their own voltage scale.
+// (Limits are fractions of the nominal voltage; the real model's 12 V is in config/feeder.json.)
+export const TEST_SCALE = { nominal_voltage_v: 230, sensor_full_scale_v: 300, gauge_max_v: 300 };
+
 export function testConfig(overrides = {}) {
-  return loadConfig({ overrides });
+  return loadConfig({ overrides: { ...overrides, feeder: { ...TEST_SCALE, ...overrides.feeder } } });
 }
 
 export function memoryRepo() {

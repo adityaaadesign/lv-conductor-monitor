@@ -63,7 +63,7 @@ function explain(fs, ctx) {
   const inc = fs.incident;
   const total = topology.orderedNodeIds.length;
   const validCount = topology.orderedNodeIds.filter((id) => nodes.get(id).validity === V.VALID).length;
-  const lowLimit = `${(p.uv_pickup_pu * nominalV).toFixed(0)} V`;
+  const lowLimit = `${(p.uv_pickup_pu * nominalV).toFixed(nominalV >= 100 ? 0 : 1)} V`;
   switch (fs.state) {
     case F.INITIALIZING:
       lines.push(`Starting up: waiting for readings from all monitoring points (${validCount} of ${total} received).`);

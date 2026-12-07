@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { validateReport } from '../../server/ingest/validator.js';
-import { buildTopology } from '../../server/config/load-config.js';
+import { buildTopology, loadConfig } from '../../server/config/load-config.js';
 import { testConfig, T0 } from '../helpers.js';
 
 const cfg = testConfig();
@@ -38,7 +38,7 @@ test('the example in HARDWARE_INTEGRATION.md (the firmware handover) passes vali
   const handover = readFileSync(path.join(cfg.projectRoot, 'docs', 'HARDWARE_INTEGRATION.md'), 'utf8').replace(/\r\n/g, '\n');
   const ex = [...handover.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1])).find((x) => x.schema_version);
   assert.ok(ex, 'handover document must contain an example report');
-  const v = validateReport(ex, cfg, T0);
+  const v = validateReport(ex, loadConfig(), T0);   // this example uses the real 12 V settings
   assert.equal(v.ok, true, JSON.stringify(v.details));
   assert.deepEqual(v.nodes.map((n) => n.validity), ['VALID', 'VALID', 'INVALID'], 'null voltage with a sensor fault is "no valid reading", not 0 V');
 });
